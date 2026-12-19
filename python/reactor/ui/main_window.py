@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 from PySide6.QtCore import QEasingCurve, QParallelAnimationGroup, QPropertyAnimation, Qt
 from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import (
@@ -19,6 +17,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from reactor.paths import resource_path
 from reactor.ui.pages_core import ChemicalExplorerPage, DashboardPage, MoleculeViewerPage
 from reactor.ui.pages_science import (
     HistoryPage,
@@ -28,9 +27,8 @@ from reactor.ui.pages_science import (
 )
 from reactor.workers import WorkerSignals
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-LOGO_PATH = REPO_ROOT / "assets" / "logo.png"
-ICON_PATH = REPO_ROOT / "assets" / "icon.png"
+LOGO_PATH = resource_path("assets", "logo.png")
+ICON_PATH = resource_path("assets", "icon.png")
 
 NAV_EXPANDED_W = 228
 NAV_COLLAPSED_W = 64

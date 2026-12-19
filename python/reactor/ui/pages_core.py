@@ -30,15 +30,15 @@ from PySide6.QtWidgets import (
 
 import reactor
 from reactor.ai.esol import DEFAULT_MANIFEST_PATH
+from reactor.paths import resource_path
 from reactor.resolve import resolve_candidates
 from reactor.storage import history
 from reactor.ui import theme
 from reactor.ui.viewer3d import ConformerData, build_conformer, create_pyvista_interactor, render_conformer
 from reactor.workers import WorkerSignals, run_in_background
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-FIXTURES_DIR = REPO_ROOT / "tests" / "fixtures"
-LOGO_PATH = REPO_ROOT / "assets" / "logo.png"
+FIXTURES_DIR = resource_path("tests", "fixtures")
+LOGO_PATH = resource_path("assets", "logo.png")
 
 # Verified PubChem CIDs for 50 common research/chemical-engineering compounds.
 STARTER_CATALOG_CIDS: list[int] = [

@@ -4,17 +4,17 @@ from __future__ import annotations
 
 import os
 import sys
-from pathlib import Path
 
 os.environ.setdefault("QT_API", "pyside6")
 
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
 
+from reactor.paths import resource_path
 from reactor.ui.main_window import MainWindow
 from reactor.ui.theme import apply_theme
 
-ICON_PATH = Path(__file__).resolve().parents[2] / "assets" / "icon.png"
+ICON_PATH = resource_path("assets", "icon.png")
 
 
 def main() -> int:

@@ -23,6 +23,8 @@ from sklearn.dummy import DummyRegressor
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
 
+from reactor.paths import resource_path
+
 FEATURE_VERSION = "rdkit-desc8-morgan-r2-1024-v1"
 MODEL_VERSION = "esol-rf-v1"
 FP_RADIUS = 2
@@ -44,10 +46,9 @@ DESCRIPTOR_FUNCS = (
 )
 DESCRIPTOR_NAMES = tuple(name for name, _ in DESCRIPTOR_FUNCS)
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_DATA_PATH = REPO_ROOT / "data" / "esol" / "delaney-processed.csv"
-DEFAULT_MODEL_PATH = REPO_ROOT / "models" / "esol_rf.joblib"
-DEFAULT_MANIFEST_PATH = REPO_ROOT / "models" / "esol_manifest.json"
+DEFAULT_DATA_PATH = resource_path("data", "esol", "delaney-processed.csv")
+DEFAULT_MODEL_PATH = resource_path("models", "esol_rf.joblib")
+DEFAULT_MANIFEST_PATH = resource_path("models", "esol_manifest.json")
 
 _MORGAN_GEN = rdFingerprintGenerator.GetMorganGenerator(radius=FP_RADIUS, fpSize=FP_BITS)
 
