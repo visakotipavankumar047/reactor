@@ -1,0 +1,75 @@
+{
+  "model_version": "esol-rf-v1",
+  "feature_version": "rdkit-desc8-morgan-r2-1024-v1",
+  "dataset": {
+    "path": "delaney-processed.csv",
+    "sha256": "8c06a76f0c6487d29ab0f903e6a7a7139f189ab3c1178f159c8be8964602f189",
+    "target": "measured log solubility in mols per litre",
+    "units": "log10(mol/L)",
+    "cleaning": {
+      "raw_rows": 1128,
+      "invalid_smiles": 0,
+      "invalid_target": 0,
+      "duplicate_rows_collapsed": 11,
+      "unique_molecules": 1117
+    }
+  },
+  "versions": {
+    "rdkit": "2026.09.3",
+    "scikit_learn": "1.10.0",
+    "numpy": "2.5.5"
+  },
+  "split": {
+    "method": "bemis_murcko_scaffold_largest_first",
+    "train_count": 782,
+    "val_count": 168,
+    "test_count": 167,
+    "train_unique_scaffolds": 20,
+    "val_unique_scaffolds": 82,
+    "test_unique_scaffolds": 167
+  },
+  "selected_hyperparameters": {
+    "n_estimators": 200,
+    "max_features": 0.3,
+    "min_samples_leaf": 2
+  },
+  "metrics": {
+    "mean_baseline": {
+      "validation": {
+        "mae": 1.7683081993667034,
+        "rmse": 2.1581109408052512,
+        "r2": -0.08159510794560654
+      },
+      "test": {
+        "mae": 1.656348545875002,
+        "rmse": 2.26113015966471,
+        "r2": -0.229006326896662
+      }
+    },
+    "random_forest": {
+      "validation": {
+        "mae": 0.6869911574726533,
+        "rmse": 0.9361191337654445,
+        "r2": 0.7964929656287096
+      },
+      "test": {
+        "mae": 0.7885302238758416,
+        "rmse": 1.020591183257108,
+        "r2": 0.7496159744830053
+      }
+    }
+  },
+  "ood": {
+    "tanimoto_threshold": 0.3,
+    "val_max_tanimoto_p10": 0.18706395328044892,
+    "val_max_tanimoto_median": 0.3301282078027725,
+    "test_flagged_out_of_domain_count": 86,
+    "test_flagged_out_of_domain_fraction": 0.5149700598802395
+  },
+  "limitations": [
+    "Uncertainty is not calibrated; point estimates only.",
+    "Tanimoto similarity measures structural proximity, not chemical safety.",
+    "Trained on aqueous solubility (ESOL) only; do not extrapolate to other solvents or safety decisions."
+  ],
+  "trained_at_utc": "2026-12-19T13:50:27.520030+00:00"
+}
