@@ -147,9 +147,10 @@ class DashboardPage(QWidget):
             ("Explore Compounds", 1, True),
             ("Open 3D Viewer", 2, False),
             ("Mass Balance && Units", 3, False),
-            ("Predict Solubility", 4, False),
-            ("Model Evaluation", 5, False),
-            ("Run History", 6, False),
+            ("Beaker && Fuel Lab", 4, False),
+            ("Predict Solubility", 5, False),
+            ("Model Evaluation", 6, False),
+            ("Run History", 7, False),
         ]:
             b = QPushButton(label)
             if primary:

@@ -683,7 +683,7 @@ class HistoryPage(QWidget):
         bar_card, bar_lay = make_card()
         bar = QHBoxLayout()
         self._filter = QComboBox()
-        self._filter.addItems(["all", "compound_lookup", "mass_balance", "unit_conversion", "ml_prediction"])
+        self._filter.addItems(["all", "compound_lookup", "mass_balance", "unit_conversion", "fuel_experiment", "ml_prediction"])
         self._filter.currentTextChanged.connect(lambda _: self.refresh())
         refresh_btn = QPushButton("Refresh")
         refresh_btn.clicked.connect(self.refresh)

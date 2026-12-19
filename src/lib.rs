@@ -1,3 +1,4 @@
+pub mod fuel;
 pub mod pubchem;
 pub mod science;
 
@@ -9,6 +10,10 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList};
 use tokio::runtime::Runtime;
 
+use crate::fuel::{
+    analyze_fuel_blend as rust_analyze_fuel_blend, BlendComponentInput, BlendStatus, FuelBlendResult,
+    FuelError, REFERENCE_FUELS,
+};
 use crate::pubchem::{Compound, PubChemClient, PubChemError};
 use crate::science::{
     BalanceStatus, MassBalanceResult, MassFlowUnit, PressureUnit, ScienceError, Stream,
@@ -50,6 +55,45 @@ fn pubchem_err_to_py(err: PubChemError) -> PyErr {
 
 fn science_err_to_py(err: ScienceError) -> PyErr {
     PyValueError::new_err(err.to_string())
+}
+
+fn fuel_err_to_py(err: FuelError) -> PyErr {
+    PyValueError::new_err(err.to_string())
+}
+
+fn fuel_result_to_py<'py>(py: Python<'py>, res: FuelBlendResult) -> PyResult<Bound<'py, PyDict>> {
+    let d = PyDict::new(py);
+    let status = match res.status {
+        BlendStatus::Supported => "supported",
+        BlendStatus::PartialUnsupportedFuelData => "partial_unsupported_fuel_data",
+    };
+    d.set_item("status", status)?;
+    d.set_item("total_mass_kg", res.total_mass_kg)?;
+    d.set_item("ideal_mix_temp_k", res.ideal_mix_temp_k)?;
+    d.set_item("ideal_volume_liters", res.ideal_volume_liters)?;
+    d.set_item("ideal_density_kg_m3", res.ideal_density_kg_m3)?;
+    d.set_item("blend_lhv_mj_kg", res.blend_lhv_mj_kg)?;
+    d.set_item("total_energy_mj", res.total_energy_mj)?;
+    d.set_item("energy_density_mj_l", res.energy_density_mj_l)?;
+    d.set_item("stoich_o2_kg_per_kg", res.stoich_o2_kg_per_kg)?;
+    d.set_item("stoich_air_fuel_ratio", res.stoich_air_fuel_ratio)?;
+    d.set_item("unsupported_formulas", res.unsupported_formulas)?;
+    d.set_item("warnings", res.warnings)?;
+
+    let comps = PyList::empty(py);
+    for c in res.components {
+        let cd = PyDict::new(py);
+        cd.set_item("formula", c.formula)?;
+        cd.set_item("name", c.name)?;
+        cd.set_item("mass_kg", c.mass_kg)?;
+        cd.set_item("mass_fraction", c.mass_fraction)?;
+        cd.set_item("volume_liters", c.volume_liters)?;
+        cd.set_item("lhv_contribution_mj", c.lhv_contribution_mj)?;
+        cd.set_item("reference_known", c.reference_known)?;
+        comps.append(cd)?;
+    }
+    d.set_item("components", comps)?;
+    Ok(d)
 }
 
 fn compound_to_py<'py>(py: Python<'py>, c: Compound) -> PyResult<Bound<'py, PyDict>> {
@@ -338,5 +382,62 @@ mod reactor {
             })
         })
         .map_err(pubchem_err_to_py)
+    }
+
+    /// Returns documented handbook reference fuels supported for energy & stoichiometry blends.
+    #[pyfunction]
+    fn list_reference_fuels<'py>(py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
+        REFERENCE_FUELS
+            .iter()
+            .map(|f| {
+                let d = PyDict::new(py);
+                d.set_item("formula", f.formula)?;
+                d.set_item("name", f.name)?;
+                d.set_item("molar_mass_g_mol", f.molar_mass_g_mol)?;
+                d.set_item("density_kg_m3", f.density_kg_m3)?;
+                d.set_item("lhv_mj_kg", f.lhv_mj_kg)?;
+                d.set_item("stoich_o2_kg_per_kg", f.stoich_o2_kg_per_kg)?;
+                d.set_item("reference_note", f.reference_note)?;
+                Ok(d)
+            })
+            .collect()
+    }
+
+    /// Analyzes nonreactive formula mixing, ideal blend energy (LHV), and stoichiometric AFR in Rust.
+    #[pyfunction]
+    fn analyze_fuel_blend<'py>(
+        py: Python<'py>,
+        components: &Bound<'py, PyList>,
+    ) -> PyResult<Bound<'py, PyDict>> {
+        let mut parsed = Vec::with_capacity(components.len());
+        for (idx, item) in components.iter().enumerate() {
+            let dict = item
+                .cast::<PyDict>()
+                .map_err(|_| PyValueError::new_err(format!("component[{idx}] must be a dict")))?;
+            let formula: String = dict
+                .get_item("formula")?
+                .ok_or_else(|| PyValueError::new_err(format!("component[{idx}] missing 'formula'")))?
+                .extract()?;
+            let mass_kg: f64 = dict
+                .get_item("mass_kg")?
+                .ok_or_else(|| PyValueError::new_err(format!("component[{idx}] missing 'mass_kg'")))?
+                .extract()?;
+            let temperature_k: f64 = dict
+                .get_item("temperature_k")?
+                .ok_or_else(|| {
+                    PyValueError::new_err(format!("component[{idx}] missing 'temperature_k'"))
+                })?
+                .extract()?;
+            parsed.push(BlendComponentInput {
+                formula,
+                mass_kg,
+                temperature_k,
+            });
+        }
+
+        let res = py
+            .detach(move || rust_analyze_fuel_blend(&parsed))
+            .map_err(fuel_err_to_py)?;
+        fuel_result_to_py(py, res)
     }
 }

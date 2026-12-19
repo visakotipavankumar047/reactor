@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
 )
 
 from reactor.paths import resource_path
+from reactor.ui.beaker_lab import BeakerLabPage
 from reactor.ui.pages_core import ChemicalExplorerPage, DashboardPage, MoleculeViewerPage
 from reactor.ui.pages_science import (
     HistoryPage,
@@ -38,6 +39,7 @@ NAV_ITEMS = [
     ("Chemical Explorer", "C"),
     ("3D Viewer", "3D"),
     ("Calculator", "Σ"),
+    ("Beaker && Fuel Lab", "F"),
     ("AI Predictions", "AI"),
     ("Model Eval", "M"),
     ("History", "H"),
@@ -125,6 +127,11 @@ class MainWindow(QMainWindow):
             on_recorded=self._on_history_changed,
             on_status=self._set_status,
         )
+        self._beaker_lab = BeakerLabPage(
+            keepalive=self._keepalive,
+            on_recorded=self._on_history_changed,
+            on_status=self._set_status,
+        )
         self._predictions = PredictionsPage(
             keepalive=self._keepalive,
             on_recorded=self._on_history_changed,
@@ -138,6 +145,7 @@ class MainWindow(QMainWindow):
             self._explorer,
             self._viewer,
             self._calc,
+            self._beaker_lab,
             self._predictions,
             self._eval,
             self._history,
@@ -158,17 +166,17 @@ class MainWindow(QMainWindow):
         self._viewer.load_smiles(smiles)
 
     def _open_in_predictions(self, smiles: str) -> None:
-        self.navigate_to(4)
+        self.navigate_to(5)
         self._predictions.predict_smiles(smiles)
 
     def navigate_to(self, index: int) -> None:
         if index == 2:
             self._viewer.ensure_initialized()
-        elif index == 5:
+        elif index == 6:
             self._eval.ensure_plots_loaded()
         elif index == 0:
             self._dashboard.refresh()
-        elif index == 6:
+        elif index == 7:
             self._history.refresh()
 
         self._stack.setCurrentIndex(index)
