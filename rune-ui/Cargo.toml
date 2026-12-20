@@ -1,0 +1,10 @@
+[package]
+name = "reactor-rune"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+rune = { git = "https://github.com/anomalyco/rune", rev = "8cd458e6c28c4f02791194cf6a7b16e4b1ecc5a8" }
+reqwest = { version = "0.13", features = ["blocking", "json"] }
+serde = { version = "1", features = ["derive"] }

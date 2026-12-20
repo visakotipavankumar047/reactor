@@ -358,28 +358,28 @@ Because `reqwest` uses **`rustls`** (pure Rust/AWS-LC TLS instead of system Open
 
 ## 10. Packaging & Cross-Platform Release (macOS & Windows)
 
-### Automated Wheel Builds (Already Configured!)
-[.github/workflows/CI.yml](.github/workflows/CI.yml) builds release wheels for:
-- **macOS:** `aarch64` (Apple Silicon M1/M2/M3/M4) and `x86_64` (Intel)
-- **Windows:** `x64`, `x86`, and `aarch64` (Windows on ARM)
-- **Linux:** `manylinux` + `musllinux`
+### Native desktop release
 
-Run the workflow manually via GitHub Actions → **CI** → **Run workflow**, or push a version tag (`git tag v0.1.0 && git push --tags`). Artifacts include `wheels-macos-aarch64`, `wheels-macos-x86_64`, `wheels-windows-x64`, etc.
+[CI](.github/workflows/CI.yml) builds the macOS Apple silicon DMG and Windows x64 portable ZIP. The standalone packages include the Rust Rune launcher and the existing Qt/VTK scientific instrument workspace.
 
-### Installing a Built Wheel
+To launch from the source checkout using the existing virtual environment:
+
 ```bash
-# On macOS or Windows:
-python -m pip install reactor-0.1.0-*.whl
-reactor   # registered via [project.gui-scripts] in pyproject.toml
+source .venv/bin/activate
+python -m reactor
 ```
 
-### Standalone App Bundle Checklist (`.app` / `.exe`)
-For end-users who don't have Python installed, wrap the built package with PyInstaller (not yet committed/tested in this repo):
-- **macOS `.app`:** convert `assets/icon.png` → `.icns` via `iconutil`, bundle `assets/`, `models/`, and `tests/fixtures/` with `--add-data`, sign & notarize with Apple Developer ID for Gatekeeper.
-- **Windows `.exe`:** convert `assets/icon.png` → `.ico` via Pillow, pass `--icon assets/icon.ico --windowed`, bundle `assets/`, `models/`, and `tests/fixtures/`, and optionally wrap in Inno Setup / MSIX.
-- **Important packaging note:** When freezing into a standalone bundle or installing non-editably from a wheel, update `REPO_ROOT`-based asset/model lookups (`pages_core.py`, `main_window.py`, `app.py`, `esol.py`) to check `sys._MEIPASS` or `importlib.resources`. SQLite history already auto-switches to OS app-data folders!
+The first launch builds the pinned Rune dependency. Subsequent launches use incremental Cargo builds. Selecting an instrument opens the scientific workspace, including the interactive molecular 3D viewer and the animated fuel laboratory. For direct access to the fuel laboratory during development, use `python -m reactor --workspace 4`.
 
-> **Verification status:** macOS `arm64` is fully built, tested, and visually verified locally. Windows build configuration is in `pyproject.toml` and `CI.yml`, and the code uses cross-platform `pathlib`/`rustls`/`PySide6`, **but a Windows binary has not yet been executed on a physical Windows machine.**
+Create a stable semantic version tag (for example, `v0.1.1`) on the desired commit to publish the next release. CI copies the tag into the Rust and Rune package versions before building. The installer filenames, macOS/Windows metadata and installed version display use that version automatically. The application checks the public GitHub Releases API on startup and every 30 minutes while open. A newer stable version appears in the launcher or the instrument workspace's update button; clicking it opens the official release downloads.
+
+Build a local standalone package with the project virtual environment active and PyInstaller installed:
+
+```bash
+python scripts/build_release.py
+```
+
+The Fuel Testing Lab contains an illustrative pouring and mixing view, ideal calculated properties from the Rust reference model, and a separate laboratory measurement record. Enter actual readings, the sample identifier, and instrument conditions in **Lab measurements** to save them to History. The [ASTM method reference](https://www.astm.org/v3/assets/blt5eb0a2cb04534832/blt3988a2bb693630da/68641313cc0ae5e83b4c72b3/ISO-IEC_17043_ASTM_July_2025.pdf) identifies test families. Reported and calculated results have distinct provenance in the application.
 
 ---
 

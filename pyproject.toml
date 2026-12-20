@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "reactor"
 requires-python = ">=3.11"
-description = "Native AI-assisted chemical engineering research workbench (Rust + PyO3 + PySide6 + RDKit + PyVistaQt)"
+description = "Native chemical engineering research workbench (Rune, Rust, PyO3, PySide6, RDKit and PyVistaQt)"
 dependencies = [
     "PySide6-Essentials>=6.8",
     "pyqtgraph>=0.13",

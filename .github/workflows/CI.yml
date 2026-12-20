@@ -22,6 +22,8 @@ jobs:
         with:
           python-version: "3.13"
       - uses: dtolnay/rust-toolchain@stable
+      - name: Stamp release version from Git tag
+        run: python scripts/sync_release_version.py
       - name: Create virtualenv & install build tools
         run: |
           python -m venv .venv
@@ -52,6 +54,8 @@ jobs:
           python-version: "3.13"
           architecture: x64
       - uses: dtolnay/rust-toolchain@stable
+      - name: Stamp release version from Git tag
+        run: python scripts/sync_release_version.py
       - name: Create virtualenv & install build tools
         run: |
           python -m venv .venv

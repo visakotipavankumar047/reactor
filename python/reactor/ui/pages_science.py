@@ -673,8 +673,8 @@ class HistoryPage(QWidget):
         root.setSpacing(14)
         root.addLayout(
             make_header(
-                "Simulation History",
-                "Immutable local SQLite log of real lookups, Rust calculations, and ML predictions.",
+                "Run history",
+                "Immutable local records of lookups, calculations, predictions and reported laboratory measurements.",
                 "SQLite Local",
                 "BadgeCyan",
             )
@@ -683,7 +683,7 @@ class HistoryPage(QWidget):
         bar_card, bar_lay = make_card()
         bar = QHBoxLayout()
         self._filter = QComboBox()
-        self._filter.addItems(["all", "compound_lookup", "mass_balance", "unit_conversion", "fuel_experiment", "ml_prediction"])
+        self._filter.addItems(["all", "compound_lookup", "mass_balance", "unit_conversion", "fuel_experiment", "fuel_measurement", "ml_prediction"])
         self._filter.currentTextChanged.connect(lambda _: self.refresh())
         refresh_btn = QPushButton("Refresh")
         refresh_btn.clicked.connect(self.refresh)

@@ -12,6 +12,7 @@ from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (
     QComboBox,
     QFormLayout,
+    QGridLayout,
     QFrame,
     QHBoxLayout,
     QHeaderView,
@@ -54,8 +55,8 @@ def make_card(object_name: str = "Card") -> tuple[QFrame, QVBoxLayout]:
     frame = QFrame()
     frame.setObjectName(object_name)
     layout = QVBoxLayout(frame)
-    layout.setContentsMargins(16, 14, 16, 14)
-    layout.setSpacing(8)
+    layout.setContentsMargins(16, 15, 16, 15)
+    layout.setSpacing(9)
     return frame, layout
 
 
@@ -81,11 +82,12 @@ def set_badge(lbl: QLabel, text: str, style_name: str) -> None:
 def make_header(title: str, subtitle: str, badge_text: str | None = None, badge_style: str = "BadgeCyan") -> QHBoxLayout:
     row = QHBoxLayout()
     text_col = QVBoxLayout()
-    text_col.setSpacing(2)
+    text_col.setSpacing(5)
     t = QLabel(title)
     t.setObjectName("PageTitle")
     s = QLabel(subtitle)
     s.setObjectName("PageSubtitle")
+    s.setWordWrap(True)
     text_col.addWidget(t)
     text_col.addWidget(s)
     row.addLayout(text_col, stretch=1)
@@ -141,23 +143,27 @@ class DashboardPage(QWidget):
         a_title = QLabel("Quick Launch")
         a_title.setObjectName("SectionTitle")
         actions_layout.addWidget(a_title)
-        btn_row = QHBoxLayout()
-        btn_row.setSpacing(10)
-        for label, idx, primary in [
-            ("Explore Compounds", 1, True),
-            ("Open 3D Viewer", 2, False),
-            ("Mass Balance && Units", 3, False),
-            ("Beaker && Fuel Lab", 4, False),
-            ("Predict Solubility", 5, False),
-            ("Model Evaluation", 6, False),
-            ("Run History", 7, False),
-        ]:
-            b = QPushButton(label)
+        actions = QGridLayout()
+        actions.setHorizontalSpacing(10)
+        actions.setVerticalSpacing(10)
+        for position, (label, idx, primary) in enumerate([
+            ("Fuel testing lab", 4, True),
+            ("Explore compounds", 1, False),
+            ("Molecular 3D", 2, False),
+            ("Scientific calculator", 3, False),
+            ("AI predictions", 5, False),
+            ("Model evaluation", 6, False),
+            ("Run history", 7, False),
+        ]):
+            button = QPushButton(label)
             if primary:
-                b.setObjectName("PrimaryButton")
-            b.clicked.connect(lambda _=False, i=idx: self._on_navigate(i))
-            btn_row.addWidget(b)
-        actions_layout.addLayout(btn_row)
+                button.setObjectName("PrimaryButton")
+            button.setMinimumHeight(37)
+            button.clicked.connect(lambda _=False, i=idx: self._on_navigate(i))
+            actions.addWidget(button, position // 4, position % 4)
+        for column in range(4):
+            actions.setColumnStretch(column, 1)
+        actions_layout.addLayout(actions)
         root.addWidget(actions_card)
 
         recent_card, recent_layout = make_card()
@@ -183,6 +189,7 @@ class DashboardPage(QWidget):
         val.setObjectName("MetricValue")
         sub_lbl = QLabel(sub)
         sub_lbl.setObjectName("PageSubtitle")
+        sub_lbl.setWordWrap(True)
         lay.addWidget(lbl)
         lay.addWidget(val)
         lay.addWidget(sub_lbl)

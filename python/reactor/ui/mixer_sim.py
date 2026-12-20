@@ -12,8 +12,8 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWi
 from reactor.ui import theme
 
 STREAM_COLORS = [
-    QColor("#5BC8FF"),  # cyan
-    QColor("#A78BFA"),  # violet
+    QColor(theme.ACCENT_CYAN),  # cyan
+    QColor(theme.ACCENT_VIOLET),  # violet
     QColor("#34D399"),  # emerald
     QColor("#FBBF24"),  # amber
     QColor("#F472B6"),  # rose
